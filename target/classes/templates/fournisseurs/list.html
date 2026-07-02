@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header('Liste des Fournisseurs')}"></head>
+<body>
+
+    <!-- Navbar fragment with 'fournisseurs' marked active -->
+    <nav th:replace="~{layout :: navbar('fournisseurs')}"></nav>
+
+    <div class="container animate-fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="text-white mb-1">Fournisseurs</h1>
+                <p class="text-muted">Gérer les contacts et origines de vos approvisionnements</p>
+            </div>
+            <a href="/fournisseurs/nouveau" class="btn btn-gradient-primary">
+                <i class="fa-solid fa-plus me-2"></i>Ajouter Fournisseur
+            </a>
+        </div>
+
+        <div class="glass-panel">
+            <div class="table-responsive">
+                <table class="table table-premium align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">ID</th>
+                            <th style="width: 45%;">Nom du Fournisseur</th>
+                            <th style="width: 25%;">Ville</th>
+                            <th style="width: 20%; text-align: center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="f : ${fournisseurs}">
+                            <td class="fw-semibold text-muted" th:text="'#' + ${f.id}">#1</td>
+                            <td class="fw-semibold text-white" th:text="${f.nom}">Nom</td>
+                            <td>
+                                <span class="badge badge-premium badge-category">
+                                    <i class="fa-solid fa-location-dot me-1"></i>
+                                    <span th:text="${f.ville}">Ville</span>
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/fournisseurs/modifier/{id}(id=${f.id})}" class="btn btn-sm btn-warning-glow me-2">
+                                    <i class="fa-solid fa-pen"></i> Modifier
+                                </a>
+                                <a th:href="@{/fournisseurs/supprimer/{id}(id=${f.id})}" 
+                                   class="btn btn-sm btn-danger-glow"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce fournisseur ? Cette action est irréversible.')">
+                                    <i class="fa-solid fa-trash-can"></i> Supprimer
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${fournisseurs.empty}">
+                            <td colspan="4" class="text-center text-muted py-5">
+                                <i class="fa-regular fa-folder-open fs-2 mb-3 d-block text-secondary"></i>
+                                Aucun fournisseur disponible. Ajoutez un nouveau fournisseur pour commencer.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+</html>

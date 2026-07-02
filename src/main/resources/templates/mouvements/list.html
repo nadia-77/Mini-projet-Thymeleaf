@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header('Historique des Mouvements')}"></head>
+<body>
+
+    <nav th:replace="~{layout :: navbar('mouvements')}"></nav>
+
+    <div class="container animate-fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="text-white mb-1">Mouvements de Stock</h1>
+                <p class="text-muted">Historique complet des entrées et sorties de marchandises</p>
+            </div>
+            <a href="/mouvements/nouveau" class="btn btn-gradient-primary">
+                <i class="fa-solid fa-plus me-2"></i>Nouveau Mouvement
+            </a>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="glass-panel py-3 mb-4">
+            <form th:action="@{/mouvements}" method="get" class="row g-3 align-items-end">
+                <!-- Type Filter -->
+                <div class="col-md-3">
+                    <label for="type" class="form-label form-label-premium"><i class="fa-solid fa-list me-1"></i> Type de mouvement</label>
+                    <select name="type" id="type" class="form-select form-select-glass">
+                        <option value="">Tous les types</option>
+                        <option value="ENTREE" th:selected="${selectedType == 'ENTREE'}">ENTREE (Entrée)</option>
+                        <option value="SORTIE" th:selected="${selectedType == 'SORTIE'}">SORTIE (Sortie)</option>
+                    </select>
+                </div>
+
+                <!-- Start Date -->
+                <div class="col-md-3">
+                    <label for="startDate" class="form-label form-label-premium"><i class="fa-regular fa-calendar me-1"></i> Date Début</label>
+                    <input type="date" name="startDate" id="startDate" class="form-control form-control-glass" th:value="${startDate}">
+                </div>
+
+                <!-- End Date -->
+                <div class="col-md-3">
+                    <label for="endDate" class="form-label form-label-premium"><i class="fa-regular fa-calendar-check me-1"></i> Date Fin</label>
+                    <input type="date" name="endDate" id="endDate" class="form-control form-control-glass" th:value="${endDate}">
+                </div>
+
+                <!-- Filter Actions -->
+                <div class="col-md-3 d-flex justify-content-md-end gap-2">
+                    <a href="/mouvements" class="btn btn-glass-secondary w-50">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Reset
+                    </a>
+                    <button type="submit" class="btn btn-gradient-primary w-50">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table Listing -->
+        <div class="glass-panel">
+            <div class="table-responsive">
+                <table class="table table-premium align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">ID Mvt</th>
+                            <th style="width: 20%;">Date</th>
+                            <th style="width: 35%;">Article</th>
+                            <th style="width: 20%; text-align: center;">Type</th>
+                            <th style="width: 15%; text-align: center;">Quantité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${mouvements}">
+                            <td class="fw-semibold text-muted" th:text="'#' + ${m.id}">#1</td>
+                            <td class="text-white" th:text="${m.dateMvt}">06-06-2026</td>
+                            <td>
+                                <div class="fw-semibold text-white" th:text="${m.article.designation}">Désignation</div>
+                                <small class="text-muted" th:text="'Code: ' + ${m.article.code}"></small>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-premium" 
+                                      th:classappend="${m.type == 'ENTREE'} ? 'badge-entree' : 'badge-sortie'">
+                                    <i class="fa-solid me-1" th:classappend="${m.type == 'ENTREE'} ? 'fa-circle-arrow-down' : 'fa-circle-arrow-up'"></i>
+                                    <span th:text="${m.type}">ENTREE</span>
+                                </span>
+                            </td>
+                            <td class="text-center fw-bold fs-5" 
+                                th:classappend="${m.type == 'ENTREE'} ? 'text-success' : 'text-danger'"
+                                th:text="${m.type == 'ENTREE'} ? '+' + ${m.quantite} : '-' + ${m.quantite}">
+                                10
+                            </td>
+                        </tr>
+                        <tr th:if="${mouvements.empty}">
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-timeline fs-2 mb-3 d-block text-secondary"></i>
+                                Aucun mouvement de stock enregistré pour les critères sélectionnés.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+</html>

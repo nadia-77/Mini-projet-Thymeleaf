@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header('Liste des Articles')}"></head>
+<body>
+
+    <nav th:replace="~{layout :: navbar('articles')}"></nav>
+
+    <div class="container animate-fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="text-white mb-1">Articles</h1>
+                <p class="text-muted">Gérer le catalogue des produits et les niveaux de stock</p>
+            </div>
+            <a href="/articles/nouveau" class="btn btn-gradient-primary">
+                <i class="fa-solid fa-plus me-2"></i>Ajouter un Article
+            </a>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="glass-panel py-3 mb-4">
+            <form th:action="@{/articles}" method="get" class="row g-3 align-items-end">
+                <!-- Category Filter -->
+                <div class="col-md-4">
+                    <label for="categorie" class="form-label form-label-premium"><i class="fa-solid fa-filter me-1"></i> Filtrer par Catégorie</label>
+                    <select name="categorie" id="categorie" class="form-select form-select-glass">
+                        <option value="">Toutes les catégories</option>
+                        <option th:each="cat : ${categories}" 
+                                th:value="${cat}" 
+                                th:text="${cat}"
+                                th:selected="${cat == selectedCategorie}"></option>
+                    </select>
+                </div>
+
+                <!-- Stock Filter Button/Checkbox -->
+                <div class="col-md-4 d-flex align-items-center">
+                    <div class="form-check form-switch pt-2">
+                        <input class="form-check-input" type="checkbox" name="filtreStock" value="critical" id="filtreStock"
+                               th:checked="${selectedFiltreStock == 'critical'}">
+                        <label class="form-check-label text-white ms-2" for="filtreStock">
+                            <i class="fa-solid fa-triangle-exclamation text-danger me-1"></i> Afficher uniquement les stocks critiques
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="col-md-4 d-flex justify-content-md-end gap-2">
+                    <a href="/articles" class="btn btn-glass-secondary">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Réinitialiser
+                    </a>
+                    <button type="submit" class="btn btn-gradient-primary px-4">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table Listing -->
+        <div class="glass-panel">
+            <div class="table-responsive">
+                <table class="table table-premium align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Code</th>
+                            <th style="width: 25%;">Désignation</th>
+                            <th style="width: 15%;">Catégorie</th>
+                            <th style="width: 12%;">Fournisseur</th>
+                            <th style="width: 10%; text-align: center;">Stock</th>
+                            <th style="width: 10%; text-align: center;">Seuil d'Alerte</th>
+                            <th style="width: 18%; text-align: center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Classappend rules: Red row if stock <= seuilAlerte -->
+                        <tr th:each="art : ${articles}" 
+                            th:classappend="${art.stock <= art.seuilAlerte} ? 'row-critical table-danger' : ''">
+                            <td class="fw-semibold text-muted" th:text="${art.code}">ART001</td>
+                            <td class="fw-semibold text-white" th:text="${art.designation}">Désignation</td>
+                            <td>
+                                <span class="badge badge-premium badge-category" th:text="${art.categorie}">Catégorie</span>
+                            </td>
+                            <td>
+                                <span th:if="${art.fournisseur != null}" th:text="${art.fournisseur.nom}" class="text-white fw-medium">Fournisseur</span>
+                                <span th:if="${art.fournisseur == null}" class="text-muted italic">Non défini</span>
+                            </td>
+                            <td class="text-center fw-bold fs-5" th:text="${art.stock}">0</td>
+                            <td class="text-center text-muted" th:text="${art.seuilAlerte}">5</td>
+                            <td class="text-center">
+                                <a th:href="@{/articles/modifier/{id}(id=${art.id})}" class="btn btn-sm btn-warning-glow me-2">
+                                    <i class="fa-solid fa-pen"></i> Modifier
+                                </a>
+                                <a th:href="@{/articles/supprimer/{id}(id=${art.id})}" 
+                                   class="btn btn-sm btn-danger-glow"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?')">
+                                    <i class="fa-solid fa-trash-can"></i> Supprimer
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${articles.empty}">
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-boxes-stacked fs-2 mb-3 d-block text-secondary"></i>
+                                Aucun article trouvé correspondant aux filtres.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+</html>

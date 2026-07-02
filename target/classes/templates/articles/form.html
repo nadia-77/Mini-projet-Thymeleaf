@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header(${article.id != null} ? 'Modifier Article' : 'Nouveau Article')}"></head>
+<body>
+
+    <nav th:replace="~{layout :: navbar('articles')}"></nav>
+
+    <div class="container animate-fade-in" style="max-width: 700px;">
+        <div class="mb-4">
+            <a href="/articles" class="btn btn-sm btn-glass-secondary mb-3">
+                <i class="fa-solid fa-arrow-left me-1"></i> Retour à la liste
+            </a>
+            <h1 class="text-white" th:text="${article.id != null} ? 'Modifier l\'Article' : 'Créer un Article'">Nouveau Article</h1>
+            <p class="text-muted" th:text="${article.id != null} ? 'Modifier les spécifications du produit #' + ${article.id} : 'Saisissez les informations techniques du nouvel article'"></p>
+        </div>
+
+        <div class="glass-panel">
+            <form th:action="@{/articles/enregistrer}" th:object="${article}" method="post">
+                <!-- Hidden ID for edit mode -->
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="row g-3">
+                    <!-- Code -->
+                    <div class="col-md-6 mb-3">
+                        <label for="code" class="form-label form-label-premium">Code de l'Article</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-barcode"></i></span>
+                            <input type="text" id="code" th:field="*{code}" class="form-control form-control-glass" placeholder="Ex: ART-901" required>
+                        </div>
+                    </div>
+
+                    <!-- Designation -->
+                    <div class="col-md-6 mb-3">
+                        <label for="designation" class="form-label form-label-premium">Désignation (Nom)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-tag"></i></span>
+                            <input type="text" id="designation" th:field="*{designation}" class="form-control form-control-glass" placeholder="Ex: Souris sans fil Logitech" required>
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="col-md-6 mb-3">
+                        <label for="categorie" class="form-label form-label-premium">Catégorie</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-layer-group"></i></span>
+                            <input type="text" id="categorie" th:field="*{categorie}" class="form-control form-control-glass" placeholder="Ex: Électronique" required>
+                        </div>
+                    </div>
+
+                    <!-- Fournisseur Select -->
+                    <div class="col-md-6 mb-3">
+                        <label for="fournisseur" class="form-label form-label-premium">Fournisseur Attribué</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-truck"></i></span>
+                            <select id="fournisseur" th:field="*{fournisseur}" class="form-select form-select-glass" required>
+                                <option value="" disabled selected>Choisir un fournisseur...</option>
+                                <option th:each="f : ${fournisseurs}" 
+                                        th:value="${f.id}" 
+                                        th:text="${f.nom} + ' (' + ${f.ville} + ')'"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Current Stock -->
+                    <div class="col-md-6 mb-3">
+                        <label for="stock" class="form-label form-label-premium">Stock Actuel</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-boxes-stacked"></i></span>
+                            <input type="number" id="stock" th:field="*{stock}" class="form-control form-control-glass" placeholder="Ex: 50" min="0" required>
+                        </div>
+                    </div>
+
+                    <!-- Seuil Alerte -->
+                    <div class="col-md-6 mb-3">
+                        <label for="seuilAlerte" class="form-label form-label-premium">Seuil d'Alerte Critique</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                            <input type="number" id="seuilAlerte" th:field="*{seuilAlerte}" class="form-control form-control-glass" placeholder="Ex: 5" min="0" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-5">
+                    <a href="/articles" class="btn btn-glass-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-gradient-primary">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+</html>

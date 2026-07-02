@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="header(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Gestion de Stocks'">Gestion de Stocks</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(22, 30, 49, 0.75);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #8b5cf6;
+            --accent-primary-glow: rgba(139, 92, 246, 0.4);
+            --accent-secondary: #06b6d4;
+            --accent-danger: #f43f5e;
+            --accent-success: #10b981;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 10%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 80%, rgba(244, 63, 94, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand-font {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Premium Navigation Bar */
+        .navbar-glass {
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid var(--panel-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link {
+            color: var(--text-muted) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            margin: 0 0.2rem;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-main) !important;
+            background: rgba(255, 255, 255, 0.05);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link.active {
+            border-bottom: 2px solid var(--accent-primary);
+            border-radius: 8px 8px 0 0;
+            background: rgba(139, 92, 246, 0.1) !important;
+        }
+
+        /* Premium Buttons */
+        .btn-gradient-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #7c3aed);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 20px;
+            box-shadow: 0 4px 14px var(--accent-primary-glow);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+            color: white;
+        }
+
+        .btn-glass-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-glass-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger-glow {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--accent-danger);
+            border-radius: 8px;
+            padding: 6px 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger-glow:hover {
+            background: var(--accent-danger);
+            color: white;
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+        }
+
+        .btn-warning-glow {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+            border-radius: 8px;
+            padding: 6px 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-warning-glow:hover {
+            background: #f59e0b;
+            color: white;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Beautiful Tables */
+        .table-premium {
+            color: var(--text-main) !important;
+            margin-bottom: 0;
+        }
+
+        .table-premium th {
+            background-color: rgba(15, 23, 42, 0.6) !important;
+            color: var(--text-muted) !important;
+            border-bottom: 2px solid var(--panel-border) !important;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            padding: 16px;
+        }
+
+        .table-premium td {
+            background: transparent !important;
+            border-bottom: 1px solid var(--panel-border) !important;
+            padding: 16px;
+            vertical-align: middle;
+            color: var(--text-main);
+        }
+
+        .table-premium tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table-premium tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+        }
+
+        /* Highlight Row for Critical Stock */
+        .row-critical {
+            background-color: rgba(244, 63, 94, 0.15) !important;
+            border-left: 4px solid var(--accent-danger);
+        }
+        
+        .row-critical td {
+            color: #fda4af !important;
+        }
+
+        /* Badge Customization */
+        .badge-premium {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-entree {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--accent-success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-sortie {
+            background-color: rgba(244, 63, 94, 0.15);
+            color: var(--accent-danger);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .badge-category {
+            background-color: rgba(6, 182, 212, 0.15);
+            color: var(--accent-secondary);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        /* Stats Cards Dashboard */
+        .card-stat {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .card-stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-primary);
+        }
+
+        .card-stat.stat-cyan::before { background: var(--accent-secondary); }
+        .card-stat.stat-rose::before { background: var(--accent-danger); }
+        .card-stat.stat-emerald::before { background: var(--accent-success); }
+
+        .card-stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-stat-icon {
+            font-size: 2.2rem;
+            opacity: 0.85;
+            background: linear-gradient(135deg, var(--text-main), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-stat.stat-cyan .card-stat-icon {
+            background: linear-gradient(135deg, #22d3ee, var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-stat.stat-rose .card-stat-icon {
+            background: linear-gradient(135deg, #fb7185, var(--accent-danger));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-stat.stat-emerald .card-stat-icon {
+            background: linear-gradient(135deg, #34d399, var(--accent-success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Form Customization */
+        .form-control-glass, .form-select-glass {
+            background-color: rgba(15, 23, 42, 0.4) !important;
+            border: 1px solid var(--panel-border) !important;
+            color: var(--text-main) !important;
+            border-radius: 8px !important;
+            padding: 12px 16px !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .form-control-glass:focus, .form-select-glass:focus {
+            border-color: var(--accent-primary) !important;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25) !important;
+            background-color: rgba(15, 23, 42, 0.6) !important;
+        }
+
+        .form-label-premium {
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-select-glass option {
+            background-color: var(--bg-color) !important;
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Premium Navigation Bar -->
+    <nav th:fragment="navbar(activePage)" class="navbar navbar-expand-lg navbar-dark navbar-glass sticky-top py-3 mb-4">
+        <div class="container">
+            <a class="navbar-brand brand-font" href="/stats">
+                <i class="fa-solid fa-boxes-stacked me-2"></i>GESTION DE STOCKS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activePage == 'articles'} ? 'active' : ''" href="/articles">
+                            <i class="fa-solid fa-cubes me-1"></i> Articles
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activePage == 'mouvements'} ? 'active' : ''" href="/mouvements">
+                            <i class="fa-solid fa-right-left me-1"></i> Mouvements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activePage == 'fournisseurs'} ? 'active' : ''" href="/fournisseurs">
+                            <i class="fa-solid fa-truck-field me-1"></i> Fournisseurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activePage == 'stats'} ? 'active' : ''" href="/stats">
+                            <i class="fa-solid fa-chart-pie me-1"></i> Statistiques
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-3 mt-3 mt-lg-0">
+                        <a class="btn-gradient-primary btn btn-sm" href="/mouvements/nouveau">
+                            <i class="fa-solid fa-plus me-1"></i> Nouveau Mouvement
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Placeholder (used in preview/development) -->
+    <div class="container">
+        <p>This is a layout file container. In production, fragments are rendered inside actual views.</p>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <div th:fragment="footer">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header('Tableau de Bord - Statistiques')}"></head>
+<body>
+
+    <nav th:replace="~{layout :: navbar('stats')}"></nav>
+
+    <div class="container animate-fade-in">
+        <div class="mb-4">
+            <h1 class="text-white mb-1">Tableau de Bord</h1>
+            <p class="text-muted">Indicateurs de performance de vos stocks en temps réel</p>
+        </div>
+
+        <!-- 3-Card Dashboard Row -->
+        <div class="row g-4 mb-5">
+            <!-- Total Stock Value -->
+            <div class="col-md-4">
+                <div class="card-stat stat-cyan">
+                    <div>
+                        <div class="text-muted small uppercase fw-bold mb-1">Volume de Stock Total</div>
+                        <h2 class="text-white fs-1 mb-0" th:text="${totalStock}">1,250</h2>
+                        <span class="text-muted small">Unités cumulées</span>
+                    </div>
+                    <div class="card-stat-icon">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critical Articles -->
+            <div class="col-md-4">
+                <div class="card-stat stat-rose">
+                    <div>
+                        <div class="text-muted small uppercase fw-bold mb-1">Articles en Alerte</div>
+                        <h2 class="text-white fs-1 mb-0" th:text="${criticalStockCount}">3</h2>
+                        <span class="text-muted small">Stock <= seuil d'alerte</span>
+                    </div>
+                    <div class="card-stat-icon">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Avoided Stockouts -->
+            <div class="col-md-4">
+                <div class="card-stat stat-emerald">
+                    <div>
+                        <div class="text-muted small uppercase fw-bold mb-1">Ruptures Évitées</div>
+                        <h2 class="text-white fs-1 mb-0" th:text="${avoidedStockouts}">12</h2>
+                        <span class="text-muted small">Entrées sur stock critique</span>
+                    </div>
+                    <div class="card-stat-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Rotation Section -->
+        <div class="mb-4">
+            <h2 class="text-white mb-2">Rotation des Stocks par Article</h2>
+            <p class="text-muted">Indicateur d'intensité d'activité (Mouvements / Stock actuel). Un ratio plus élevé indique un renouvellement rapide.</p>
+        </div>
+
+        <div class="glass-panel">
+            <div class="table-responsive">
+                <table class="table table-premium align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Code</th>
+                            <th style="width: 35%;">Article</th>
+                            <th style="width: 15%; text-align: center;">Stock Actuel</th>
+                            <th style="width: 15%; text-align: center;">Mouvements</th>
+                            <th style="width: 20%; text-align: center;">Indice de Rotation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${rotations}">
+                            <td class="fw-semibold text-muted" th:text="${r.article.code}">ART001</td>
+                            <td class="fw-semibold text-white" th:text="${r.article.designation}">Désignation de l'article</td>
+                            <td class="text-center fw-bold" th:text="${r.article.stock}">45</td>
+                            <td class="text-center text-info fw-semibold" th:text="${r.movementCount}">12</td>
+                            <td class="text-center">
+                                <span class="badge badge-premium px-3 py-2 fs-6" 
+                                      th:classappend="${r.rotation > 1.5} ? 'badge-entree' : 'badge-category'">
+                                    <i class="fa-solid fa-arrows-spin me-1"></i>
+                                    <span th:text="${r.rotation} + 'x'">1.2x</span>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr th:if="${rotations.empty}">
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-chart-line fs-2 mb-3 d-block text-secondary"></i>
+                                Aucun article enregistré dans le catalogue. Les statistiques s'afficheront après l'ajout d'articles.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+</html>
